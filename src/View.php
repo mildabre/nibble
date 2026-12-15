@@ -92,15 +92,16 @@ abstract class View
 
     abstract protected function defaultTitle(): string;
 
-    private string $title = '';
+    private ?string $titleCache;
+
+    public string $title {
+        set {
+            $this->titleCache = $value;
+        }
+    }
 
     public function title(): string
     {
-        return Helper::escape($this->title ?: $this->defaultTitle());
-    }
-
-    public function setTitle(string $title): void
-    {
-        $this->title = $title;
+        return Helper::escape($this->titleCache ?? $this->defaultTitle());
     }
 }
