@@ -9,15 +9,16 @@ namespace Bite\Nibble;
  */
 trait Description
 {
-    private string $description = '';
+    private ?string $descriptionCache = null;
+
+    public string $description {
+        set {
+            $this->descriptionCache = $value;
+        }
+    }
 
     public function descriptionTag(): string
     {
-        return $this->description ? "<meta name=\"description\" content=\"" . Helper::escape($this->description) . "\">\n" : '';
-    }
-
-    public function setDescription(string $description): void
-    {
-        $this->description = $description;
+        return $this->descriptionCache !== null ? "<meta name=\"description\" content=\"" . Helper::escape($this->descriptionCache) . "\">\n" : '';
     }
 }
