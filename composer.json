@@ -1,0 +1,23 @@
+{
+  "name": "bite/nibble",
+  "description": "Fresh mini-framework for easy creation of small and simple websites.",
+  "keywords": ["website", "framework", "PHP", "Nibble"],
+  "type": "library",
+  "license": "MIT",
+  "authors": [
+    {
+      "name": "Miloš Brecher"
+    }
+  ],
+  "require": {
+    "ext-ctype": "*",
+    "ext-fileinfo": "*",
+    "php": "^8.4",
+    "tracy/tracy": "^2.12"
+  },
+  "autoload": {
+    "psr-4": {
+      "Bite\\Nibble\\": "src/"
+    }
+  }
+}
