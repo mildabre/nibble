@@ -28,4 +28,28 @@ class Helper
 
         return file_get_contents($filepath);
     }
+
+    public static function ipInRange(string $ip, string $range): bool
+    {
+        [$subnet, $bits] = str_contains($range, '/') ? explode('/', $range, 2) : [$range, null];
+        if(!filter_var($ip, FILTER_VALIDATE_IP) || !filter_var($subnet, FILTER_VALIDATE_IP)){
+            return false;
+        }
+        $ipBin = inet_pton($ip);
+        $subBin = inet_pton($subnet);
+        if(strlen($ipBin) !== strlen($subBin)){		// IPv4 vs IPv6
+            return false;
+        }
+        $bits = $bits === null ? strlen($ipBin) * 8 : (int)$bits;
+        $bytes = intdiv($bits, 8);
+        $rest = $bits % 8;
+        if(substr($ipBin, 0, $bytes) !== substr($subBin, 0, $bytes)){
+            return false;
+        }
+        if($rest === 0){
+            return true;
+        }
+        $mask = chr((0xFF << (8 - $rest)) & 0xFF);
+        return ($ipBin[$bytes] & $mask) === ($subBin[$bytes] & $mask);
+    }
 }
