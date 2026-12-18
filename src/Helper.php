@@ -29,23 +29,45 @@ class Helper
         $ipBin = inet_pton($ip);
         $subBin = inet_pton($subnet);
 
-        if(strlen($ipBin) !== strlen($subBin)){		// IPv4 vs IPv6
+        if($ipBin === false || $subBin === false || strlen($ipBin) !== strlen($subBin)){		// IPv4 vs IPv6
             return false;
         }
 
-        $bits = $bits === null ? strlen($ipBin) * 8 : (int)$bits;
+        $maxBits = strlen($ipBin) * 8;
+
+        if ($bits === null) {
+            $bits = $maxBits;
+
+        } elseif(!ctype_digit($bits) || (int)$bits > $maxBits){		// "", "abc", "-1", "200" → neplatné, ne "vše"
+
+            return false;
+
+        } else {
+            $bits = (int)$bits;
+        }
+
         $bytes = intdiv($bits, 8);
         $rest = $bits % 8;
 
         if(substr($ipBin, 0, $bytes) !== substr($subBin, 0, $bytes)){
             return false;
         }
+
         if($rest === 0){
             return true;
         }
+
         $mask = chr((0xFF << (8 - $rest)) & 0xFF);
 
         return ($ipBin[$bytes] & $mask) === ($subBin[$bytes] & $mask);
+    }
+
+    /**
+     * @param list<string> $ranges
+     */
+    public static function ipInAnyRange(string $ip, array $ranges): bool
+    {
+        return array_any($ranges, fn($range) => self::ipInRange($ip, $range));
     }
 
     public static function escape(string|int|float|null $value): string
